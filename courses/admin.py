@@ -48,3 +48,10 @@ class LessonAdmin(admin.ModelAdmin):
     list_filter = ("content_type","is_preview")
     search_fields = ("title","module__title","module_course_title")
     
+    
+@admin.register(Enrollment)
+class EnrollmentAdmin(admin.ModelAdmin):
+    list_display = ("student", "course", "status", "progress_percentage", "enrolled_at")
+    list_filter = ("status",)
+    search_fields = ("student__email", "course__title")
+    readonly_fields = ("enrolled_at",)
