@@ -55,3 +55,9 @@ class EnrollmentAdmin(admin.ModelAdmin):
     list_filter = ("status",)
     search_fields = ("student__email", "course__title")
     readonly_fields = ("enrolled_at",)
+    
+@admin.register(Review)
+class ReviewAdmin(admin.ModelAdmin):
+    list_display = ("course","student","rating","created_at")
+    list_filter = ("rating",)
+    search_fields = ("course__title","student__email","comment")
