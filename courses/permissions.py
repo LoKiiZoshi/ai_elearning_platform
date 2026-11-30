@@ -21,15 +21,36 @@ class IsCourseOwnerReadOnly(permissions.BasePermission):
             User and user.is_authenticated and (course.instructor_id or user.is_staff)
          )
         
-        
+
 class IsEnrolledOwnerReadOnly(permissions.BasePermission):
-    """Read access to a course's private detail requires enrollment,ownership, or staff."""
+    """
+    Allow read access to a course's private details if the user is:
+    - Staff
+    - The course instructor
+    - An enrolled student
+
+    Only read-only requests are allowed.
+    """
+
     def has_object_permission(self, request, view, obj):
         user = request.user
-        if not user or not user.is_authenticated:
+
+        # Allow only read-only methods (GET, HEAD, OPTIONS)
+        if not permissions.SAFE_METHODS.__contains__(request.method):
             return False
-        if user.is_staff or obj.instructor_id == user.id:
+
+        # Deny unauthenticated users
+        if not user.is_authenticated:
+            return False
+
+        # Allow staff members
+        if user.is_staff:
             return True
-        return obj.enrollments.filter(student = user).exists()
-        
+
+        # Allow the course instructor
+        if obj.instructor_id == user.id:
+            return True
+
+        # Allow enrolled students
+        return obj.enrollments.filter(student_id=user.id).exists()
     
